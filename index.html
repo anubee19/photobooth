@@ -1,0 +1,508 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Little Photo Booth ❤️</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #fff0f3, #ffe0e9, #fff5f7);
+    color: #633b4b;
+    text-align: center;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+    padding: 30px 18px 60px;
+}
+
+h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(32px, 6vw, 48px);
+    color: #b7476c;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #956477;
+    font-size: 16px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: rgba(255,255,255,.82);
+    border: 1px solid #f7cad8;
+    border-radius: 24px;
+    padding: 24px;
+    margin: 20px 0;
+    box-shadow: 0 8px 28px rgba(170, 75, 110, .10);
+}
+
+h2 {
+    color: #b7476c;
+    font-family: Georgia, serif;
+}
+
+button {
+    border: none;
+    border-radius: 30px;
+    padding: 13px 24px;
+    background: #d85c83;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    margin: 8px;
+    transition: .2s;
+}
+
+button:hover {
+    background: #b83f68;
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.photo-frame {
+    background: white;
+    padding: 7px;
+    border-radius: 15px;
+    box-shadow: 0 3px 12px #e8b7c7;
+}
+
+.photo-frame img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 10px;
+    display: block;
+}
+
+.photo-frame p {
+    font-size: 13px;
+    margin: 8px 2px 3px;
+}
+
+video {
+    width: 100%;
+    max-width: 480px;
+    border-radius: 20px;
+    background: #291b22;
+    transform: scaleX(-1);
+    margin-top: 15px;
+}
+
+.pose {
+    font-size: 19px;
+    color: #b7476c;
+    font-family: Georgia, serif;
+    margin: 12px 0;
+    min-height: 55px;
+}
+
+.progress {
+    color: #956477;
+    margin: 12px;
+}
+
+#countdown {
+    font-size: 55px;
+    font-weight: bold;
+    color: #d85c83;
+    min-height: 65px;
+}
+
+#finalCanvas {
+    width: 100%;
+    max-width: 550px;
+    border-radius: 14px;
+    margin-top: 18px;
+    box-shadow: 0 6px 25px #dba8b9;
+}
+
+.note {
+    font-size: 14px;
+    color: #987184;
+    line-height: 1.6;
+}
+
+@media(max-width: 550px) {
+    .photo-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .card {
+        padding: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Our Little Photo Booth ❤️</h1>
+    <p class="subtitle">Two people, two places, twelve little memories.</p>
+
+    <section class="card" id="welcome">
+        <h2>A little surprise for you, Shikha 💗</h2>
+        <p>
+            I've brought six of my pictures.
+            Now it's your turn to add six of yours!
+        </p>
+        <p>Let's make our own little memory album. 🥹</p>
+        <button onclick="showMyPhotos()">Let's Begin ❤️</button>
+    </section>
+
+    <section class="card hidden" id="mySection">
+        <h2>First, here are my six pictures 📸</h2>
+        <p>I've already saved these for our little album.</p>
+        <div class="photo-grid" id="myGrid"></div>
+        <button onclick="startCamera()">Your Turn, Shikha 💕</button>
+    </section>
+
+    <section class="card hidden" id="cameraSection">
+        <h2>Now it's your turn! 💗</h2>
+        <p class="note">
+            Allow camera access when your browser asks.
+            Take six pictures, one at a time.
+        </p>
+
+        <video id="video" autoplay playsinline></video>
+
+        <div class="pose" id="poseText">
+            Ready for your first picture? 🥰
+        </div>
+
+        <div id="countdown"></div>
+        <p class="progress" id="progress">Picture 1 of 6</p>
+
+        <button id="captureBtn" onclick="takePhoto()">
+            Capture Picture 📸
+        </button>
+
+        <div class="photo-grid" id="herGrid"></div>
+    </section>
+
+    <section class="card hidden" id="finalSection">
+        <h2>Our 12 Little Memories ❤️</h2>
+        <p>
+            Six from me, six from you.
+            One album, countless feelings. 🥹
+        </p>
+
+        <canvas id="finalCanvas" class="hidden"></canvas>
+
+        <br>
+
+        <button onclick="downloadCollage()">
+            Download Our Memories ❤️
+        </button>
+
+        <button onclick="restartBooth()">
+            Take Pictures Again 🔄
+        </button>
+
+        <p class="note">
+            Keep this little album forever. Love you! 💕
+        </p>
+    </section>
+
+    <p class="note">Made with love, just for you. ❤️</p>
+
+</div>
+
+<script>
+const myPhotos = [
+    "photos/you1.jpg",
+    "photos/you2.jpg",
+    "photos/you3.jpg",
+    "photos/you4.jpg",
+    "photos/you5.jpg",
+    "photos/you6.jpg"
+];
+
+const poses = [
+    "🥰 Pose 1: Make a tiny finger heart beside your cheek!",
+    "💗 Pose 2: Make a big heart with both your hands.",
+    "😘 Pose 3: Send me your cutest flying kiss!",
+    "💕 Pose 4: Hold a little note saying 'Missing you'.",
+    "😉 Pose 5: Give me a wink and a peace sign!",
+    "❤️ Pose 6: Stretch your hand towards the camera, as if holding mine."
+];
+
+let stream = null;
+let herPhotos = [];
+let currentPhoto = 0;
+
+function showMyPhotos() {
+    document.getElementById("welcome").classList.add("hidden");
+    document.getElementById("mySection").classList.remove("hidden");
+
+    const grid = document.getElementById("myGrid");
+    grid.innerHTML = "";
+
+    myPhotos.forEach((src, i) => {
+        const frame = document.createElement("div");
+        frame.className = "photo-frame";
+
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "My photo " + (i + 1);
+
+        img.onerror = () => {
+            img.alt = "Please add " + src;
+            img.style.background = "#fce1e9";
+        };
+
+        const caption = document.createElement("p");
+        caption.textContent = "A little piece of me ❤️";
+
+        frame.appendChild(img);
+        frame.appendChild(caption);
+        grid.appendChild(frame);
+    });
+}
+
+async function startCamera() {
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: "user",
+                width: { ideal: 1280 },
+                height: { ideal: 960 }
+            },
+            audio: false
+        });
+
+        document.getElementById("mySection").classList.add("hidden");
+        document.getElementById("cameraSection").classList.remove("hidden");
+
+        const video = document.getElementById("video");
+        video.srcObject = stream;
+
+        await video.play();
+
+        updatePose();
+    } catch (error) {
+        alert("Camera access was not available. Please allow camera permission and try again. Make sure the website is opened through HTTPS or localhost.");
+    }
+}
+
+function updatePose() {
+    document.getElementById("poseText").textContent = poses[currentPhoto];
+    document.getElementById("progress").textContent =
+        "Picture " + (currentPhoto + 1) + " of 6";
+}
+
+async function takePhoto() {
+    const btn = document.getElementById("captureBtn");
+    const video = document.getElementById("video");
+    const countdown = document.getElementById("countdown");
+
+    if (!video.videoWidth) {
+        alert("Please wait for the camera to start.");
+        return;
+    }
+
+    btn.disabled = true;
+
+    for (let i = 3; i >= 1; i--) {
+        countdown.textContent = i;
+        await new Promise(resolve => setTimeout(resolve, 800));
+    }
+
+    countdown.textContent = "❤️";
+
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const ctx = canvas.getContext("2d");
+
+    // Mirror the photo so it feels like a selfie.
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const photo = canvas.toDataURL("image/jpeg", 0.92);
+    herPhotos.push(photo);
+
+    const frame = document.createElement("div");
+    frame.className = "photo-frame";
+
+    const img = document.createElement("img");
+    img.src = photo;
+
+    const caption = document.createElement("p");
+    caption.textContent = "My favourite girl 💗";
+
+    frame.appendChild(img);
+    frame.appendChild(caption);
+    document.getElementById("herGrid").appendChild(frame);
+
+    currentPhoto++;
+    countdown.textContent = "";
+
+    if (currentPhoto < 6) {
+        updatePose();
+        btn.disabled = false;
+    } else {
+        btn.textContent = "All six pictures captured! ❤️";
+        stopCamera();
+        setTimeout(showFinalAlbum, 800);
+    }
+}
+
+function stopCamera() {
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+    }
+}
+
+function loadImage(src) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("Could not load " + src));
+        img.src = src;
+    });
+}
+
+async function showFinalAlbum() {
+    document.getElementById("cameraSection").classList.add("hidden");
+    document.getElementById("finalSection").classList.remove("hidden");
+
+    const canvas = document.getElementById("finalCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const width = 900;
+    const height = 1120;
+    const gap = 18;
+    const margin = 35;
+    const headerHeight = 170;
+    const cols = 2;
+    const rows = 6;
+
+    const cellWidth = (width - margin * 2 - gap) / cols;
+    const cellHeight = 135;
+
+    canvas.width = width;
+    canvas.height = height;
+
+    ctx.fillStyle = "#fff0f4";
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.fillStyle = "#b7476c";
+    ctx.textAlign = "center";
+    ctx.font = "bold 48px Georgia";
+    ctx.fillText("Our Little Memories ❤️", width / 2, 75);
+
+    ctx.font = "22px Georgia";
+    ctx.fillStyle = "#956477";
+    ctx.fillText("A little piece of you, a little piece of me.", width / 2, 118);
+
+    const allPhotos = [...myPhotos, ...herPhotos];
+
+    for (let i = 0; i < allPhotos.length; i++) {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+
+        const x = margin + col * (cellWidth + gap);
+        const y = headerHeight + row * (cellHeight + gap);
+
+        try {
+            const img = await loadImage(allPhotos[i]);
+
+            ctx.save();
+            ctx.fillStyle = "#ffffff";
+            ctx.shadowColor = "#dba8b9";
+            ctx.shadowBlur = 8;
+            ctx.fillRect(x - 5, y - 5, cellWidth + 10, cellHeight + 10);
+            ctx.shadowBlur = 0;
+
+            const scale = Math.max(cellWidth / img.width, cellHeight / img.height);
+            const sw = cellWidth / scale;
+            const sh = cellHeight / scale;
+            const sx = (img.width - sw) / 2;
+            const sy = (img.height - sh) / 2;
+
+            ctx.drawImage(
+                img,
+                sx, sy, sw, sh,
+                x, y, cellWidth, cellHeight
+            );
+            ctx.restore();
+        } catch (error) {
+            ctx.fillStyle = "#f7d8e2";
+            ctx.fillRect(x, y, cellWidth, cellHeight);
+            ctx.fillStyle = "#9b5670";
+            ctx.font = "18px Arial";
+            ctx.fillText("Our memory ❤️", x + cellWidth / 2, y + 70);
+        }
+    }
+
+    ctx.fillStyle = "#b7476c";
+    ctx.font = "italic 25px Georgia";
+    ctx.textAlign = "center";
+    ctx.fillText("Different places, one little world. ❤️", width / 2, 1100);
+
+    canvas.classList.remove("hidden");
+}
+
+function downloadCollage() {
+    const canvas = document.getElementById("finalCanvas");
+
+    const link = document.createElement("a");
+    link.download = "Our-Little-Memories-Shikha.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+}
+
+function restartBooth() {
+    stopCamera();
+
+    herPhotos = [];
+    currentPhoto = 0;
+
+    document.getElementById("herGrid").innerHTML = "";
+    document.getElementById("finalCanvas").classList.add("hidden");
+    document.getElementById("finalSection").classList.add("hidden");
+    document.getElementById("cameraSection").classList.add("hidden");
+    document.getElementById("mySection").classList.remove("hidden");
+
+    const btn = document.getElementById("captureBtn");
+    btn.textContent = "Capture Picture 📸";
+    btn.disabled = false;
+
+    document.getElementById("countdown").textContent = "";
+}
+</script>
+
+</body>
+</html>
